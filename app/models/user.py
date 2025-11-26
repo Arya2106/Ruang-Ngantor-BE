@@ -1,0 +1,30 @@
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, Enum as sqlEnum
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql.sqltypes import TIMESTAMP
+from sqlalchemy.sql.expression import text
+from app.database import Base
+from .enums import UserRole
+import uuid
+
+
+
+
+class User (Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, nullable=False)
+    foto = Column(String, nullable=True)
+    fullname = Column(String, nullable=False)
+    username = Column(String, nullable=False, unique=True)
+    gmail = Column(String, nullable=True, unique=True)
+    Birthday = Column(TIMESTAMP(timezone=True), nullable=True, server_default=text('now()'))
+    password = Column(String, nullable=False)
+    role = Column(sqlEnum(UserRole), nullable=False,default = UserRole.ANGGOTA)
+    created_at = Column(TIMESTAMP(timezone=True), nullable=False, server_default=text('now()'))
+
+    qr_token = Column(String, unique=True, default=lambda: str(uuid.uuid4()))
+
+    room_membership = relationship("Room_Membership", back_populates="user", cascade="all, delete-orphan")
+    attendances = relationship("Attendance",back_populates="user")
+    assignments = relationship("TaskAssignments",back_populates="user", cascade="all, delete-orphan")
+    
