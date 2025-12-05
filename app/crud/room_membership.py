@@ -2,6 +2,10 @@ from sqlalchemy.orm import Session
 from app.models import room_membership 
 from app.schemas.room_membership import RoomMembershipCreate,RoomMembershipUpdate
 
+
+def get_my_room_membership(db: Session,user_id:int):
+    return db.query(room_membership.Room_Membership).filter(room_membership.Room_Membership.user_id == user_id).all()
+    
 def get_room_membership(db: Session):
     return db.query(room_membership.Room_Membership).all()
 

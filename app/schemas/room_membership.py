@@ -15,6 +15,9 @@ class RoomMembershipRead(BaseModel):
     user:UserRead
     role_in_room: str
 
+    class Config:
+        orm_mode = True
+
 class RoomMembershipUpdate(BaseModel):
     user_id: Optional[int] = None
     room_id: Optional[int] = None

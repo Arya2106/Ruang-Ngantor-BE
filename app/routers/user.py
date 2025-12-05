@@ -13,6 +13,10 @@ router = APIRouter(prefix="/users", tags=["Users"])
 def read_profile(current_user = Depends(get_current_user)):
     return current_user
 
+@router.get("/{user_id}", response_model=UserRead)
+def read_user(user_id:int,db: Session = Depends(get_db)):
+    user = crud_user.get_user(db,user_id)
+    return user
 
 
 

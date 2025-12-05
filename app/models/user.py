@@ -27,4 +27,32 @@ class User (Base):
     room_membership = relationship("Room_Membership", back_populates="user", cascade="all, delete-orphan")
     attendances = relationship("Attendance",back_populates="user")
     assignments = relationship("TaskAssignments",back_populates="user", cascade="all, delete-orphan")
+
+        # ======== CHAT RELATIONSHIPS ========
+
+    # 1. Group Room Chat
+    room_messages = relationship(
+        "RoomMessages",
+        back_populates="user"
+    )
+
+    # 2. Personal Chat (Direct Message)
+    sent_personal_messages = relationship(
+        "PersonalMessage",
+        foreign_keys="PersonalMessage.sender_id"
+    )
+
+    received_personal_messages = relationship(
+        "PersonalMessage",
+        foreign_keys="PersonalMessage.receiver_id"
+    )
+
+    # 3. Team Chat (berdasarkan task_id)
+    team_messages = relationship(
+        "TeamMessage",
+        back_populates="user"
+    )
+
+
+
     

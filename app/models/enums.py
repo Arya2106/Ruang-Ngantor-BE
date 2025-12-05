@@ -28,8 +28,14 @@ class AttedanceStatus(str,PyEnum):
     PRESENT = "present"
     LATE = "late"
     ABSENT = "absent"
+    SICK = "sick"
     ON_LEAVE = "on_leave"
     NO_DETAILS = "no details"
+
+class AttendanceRequestStatus(str,PyEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
 
 class TaskStatus(str,PyEnum):
     TODO = "todo"

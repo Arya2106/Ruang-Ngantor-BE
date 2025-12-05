@@ -52,6 +52,7 @@ def get_attendance(db: Session):
                     "id": default_room.id,
                     "name": default_room.name,
                 },
+                "attendance_date": None,
                 "check_in": None,
                 "check_out": None,
                 "status": "no_details",
@@ -76,6 +77,7 @@ def get_attendance(db: Session):
                     "id": room_used.id,
                     "name": room_used.name,
                 },
+                "attendance_date": att.attendance_date,
                 "check_in": att.check_in,
                 "check_out": att.check_out,
                 "status": att.status,
@@ -83,6 +85,13 @@ def get_attendance(db: Session):
             })
 
     return result
+
+def get_my_attendance(db: Session, user_id: int):
+    return db.query(Attendance)\
+        .filter(Attendance.user_id == user_id)\
+        .order_by(Attendance.attendance_date.desc())\
+        .all()
+
 
 
 def create_attendance(db:Session,attendance_create:AttendanceCreate):
@@ -93,8 +102,7 @@ def create_attendance(db:Session,attendance_create:AttendanceCreate):
     existing = db.query(Attendance).filter(
         Attendance.user_id == attendance_create.user_id,
         Attendance.room_id == attendance_create.room_id,
-        Attendance.check_in >= datetime.combine(check_in_date, time.min),
-        Attendance.check_in <= datetime.combine(check_in_date, time.max)
+        Attendance.attendance_date == check_in_date
     ).first()
 
     if existing :
@@ -112,6 +120,7 @@ def create_attendance(db:Session,attendance_create:AttendanceCreate):
     db_attendance = Attendance(
         user_id=attendance_create.user_id,
         room_id=attendance_create.room_id,
+        attendance_date=check_in_date,
         check_in=attendance_create.check_in,
         check_out=attendance_create.check_out,
         status=attendance_create.status,
@@ -133,6 +142,7 @@ def update_attendance(db:Session,attendance_id,attendance_update:AttendanceUpdat
         attendance.room_id = attendance_update.room_id
     if attendance_update.check_in:
         attendance.check_in = attendance_update.check_in
+        attendance.attendance_date = attendance_update.check_in.date()
     if attendance_update.check_out:
         attendance.check_out = attendance_update.check_out
     if attendance_update.status:
@@ -172,12 +182,31 @@ def scan_qr_attendance(data: dict,db):
 
     room_id = membership.room_id
 
+    now = datetime.now()
+    today = now.date()
+    batas_telat = time(8, 30)
+
+    status = "present"
+    if now.time() > batas_telat:
+        status = "late"
+
+     # cek sudah scan hari ini?
+    existing = db.query(Attendance).filter(
+        Attendance.user_id == user_id,
+        Attendance.room_id == room_id,
+        Attendance.attendance_date == today 
+    ).first()
+
+    if existing:
+        raise HTTPException(400,"User sudah absen hari ini")
+
     attendance_data = AttendanceCreate(
         user_id=user_id,
         room_id=room_id,
-        check_in=datetime.now(),
+        attendance_date=today,
+        check_in=now,
         check_out=None,
-        status="present",
+        status=status,
         note=None
     )
 

@@ -14,3 +14,4 @@ class Tasks (Base):
     description = Column(String(200),nullable=True)
 
     assignments = relationship("TaskAssignments",back_populates="task" ,cascade="all, delete-orphan")
+    team_messages = relationship("TeamMessage",back_populates="task")

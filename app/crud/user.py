@@ -20,6 +20,11 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 def get_users(db: Session):
     return db.query(models_user.User).all()
 
+def get_user(db: Session, user_id: int):
+    return db.query(models_user.User).filter(models_user.User.id == user_id).first(
+    
+)
+
 
 
 def is_base64_image(data: str):

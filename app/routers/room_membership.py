@@ -3,8 +3,15 @@ from sqlalchemy.orm import Session
 from app.schemas.room_membership import RoomMembershipRead,RoomMembershipCreate,RoomMembershipUpdate
 from app.crud import room_membership as crud_room_membership
 from app.database import get_db
+from app.core.deps import get_current_user
+from typing import List
 
 router = APIRouter()
+
+@router.get("/my_room_membership", response_model=List[RoomMembershipRead])
+def read_my_room_membership(db: Session = Depends(get_db), user: dict = Depends(get_current_user)):
+    room_membership = crud_room_membership.get_my_room_membership(db, user.id)
+    return room_membership
 
 @router.get("/room_membership",response_model=list[RoomMembershipRead],status_code=status.HTTP_200_OK)
 def read_room_membership(db:Session = Depends(get_db)):
